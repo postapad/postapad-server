@@ -18,6 +18,9 @@ services:
     restart: unless-stopped
     # Shares the Tailscale container's network, so the server only listens on its loopback
     # and Tailscale is the only way in.
+    # `tailscale serve` connects to it from 127.0.0.1 inside that shared network, so the server is
+    # told to trust 127.0.0.1 as its proxy (`serve init --trusted-proxy 127.0.0.1`): no other
+    # program can reach that loopback address.
     network_mode: service:tailscale
     depends_on:
       - tailscale

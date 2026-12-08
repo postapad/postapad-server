@@ -26,8 +26,10 @@
 2. 데이터 볼륨을 초기화합니다. 서버 키와 `server.toml`이 만들어집니다. 같은 도메인을 쓰세요.
 
    ```sh
-   docker compose run --rm server serve init --bind 0.0.0.0:8787 --public-url https://postapad.example.com
+   docker compose run --rm server serve init --bind 0.0.0.0:8787 --public-url https://postapad.example.com --trusted-proxy 172.29.80.0/24
    ```
+
+   `--trusted-proxy`는 Caddy의 주소 범위(`compose.yaml`에 고정해 둔 서브넷)입니다. 이렇게 하면 서버가 모두를 Caddy 하나로 보지 않고 사람마다 각자의 주소로 구분합니다. 빼면 기기 하나가 말썽을 부릴 때 모두가 막힐 수 있어요. `compose.yaml`의 서브넷을 바꾸면 여기도 같이 바꾸세요.
 
    서버 **지문**이 출력됩니다. 기기가 처음 접속할 때 확인하므로 적어 두세요.
 
@@ -49,8 +51,10 @@
 2. tailnet 주소(`https://postapad.<tailnet 이름>.ts.net` 형태)로 초기화합니다.
 
    ```sh
-   docker compose -f compose.tailscale.yaml run --rm server serve init --public-url https://postapad.your-tailnet.ts.net
+   docker compose -f compose.tailscale.yaml run --rm server serve init --public-url https://postapad.your-tailnet.ts.net --trusted-proxy 127.0.0.1
    ```
+
+   서버가 Tailscale 컨테이너와 같은 네트워크를 쓰고 그 루프백 주소에는 Tailscale만 닿으므로 여기서는 `--trusted-proxy 127.0.0.1`이 맞습니다. 같은 컴퓨터의 다른 프로그램이 서버에 접속할 수 있는 환경에서는 따라 쓰지 마세요.
 
 3. 시작합니다: `docker compose -f compose.tailscale.yaml up -d`
 4. tailnet에 속한 기기에서 `https://postapad.your-tailnet.ts.net/v1/info`를 열어 봅니다.
@@ -72,6 +76,10 @@ docker compose run --rm server serve invite --vault team-notes
 - 코드는 한 번만 쓸 수 있고 10분 뒤 만료됩니다. 더 길게 하려면 `--ttl-minutes 60`을 붙입니다 (최대 7일).
 - 이후 초대는 기본이 편집자입니다. `--role owner`, `--role editor`, `--role viewer`로 바꿀 수 있습니다.
 - 소유자는 앱 안에서도 초대를 만들고 구성원을 관리할 수 있습니다.
+
+## 어떤 웹사이트가 접속할 수 있나
+
+서버는 Postapad 앱(데스크톱 앱과 호스팅된 웹 앱 `https://postapad.isaack.dev`)의 웹 페이지에만 응답합니다. 다른 웹사이트는 `/v1/info`를 읽거나 연결을 열 수 없어서 서버를 몰래 살펴볼 수 없습니다. Postapad를 쓰는 휴대폰과 컴퓨터에는 영향이 없습니다. 웹 앱을 직접 호스팅한다면 `server.toml`의 `allowed_origins`에 그 주소를 추가하세요(`server.example.toml` 참고). 직접 적은 목록이 기본 목록을 대신합니다.
 
 ## 데이터와 백업
 
@@ -99,6 +107,7 @@ docker compose up -d
 - **기기에서 지문이 다르다고 함:** 다른 서버와 통신 중이거나 데이터 볼륨이 바뀐 것입니다. 계속하지 말고 `serve init`의 지문과 비교하세요.
 - **"invite rejected":** 코드가 틀렸거나 만료됐거나 이미 사용됐습니다. 새로 만드세요.
 - **시도 횟수 초과 (HTTP 429 / `rate-limited`):** 한 시간 기다리거나 `server.toml`의 `limits.invite_attempts_per_hour`를 올리세요.
+- **모두 함께 "시도 횟수 초과"가 나올 때:** 서버가 모든 기기를 한 주소로 보고 있습니다. `server.toml`의 `trusted_proxies`가 사용 중인 방식의 2단계처럼 설정되어 있는지 확인하고(`docker compose run --rm server cat /data/server.toml`로 볼 수 있어요) 서버를 다시 시작하세요.
 - **`server.toml`을 고쳤을 때:** `docker compose restart server`를 실행하세요. 철자가 틀린 키가 있으면 그 키를 알려 주며 서버가 멈춥니다.
 - **Tailscale 변형이 올라오지 않음:** `docker compose -f compose.tailscale.yaml logs tailscale`을 확인하세요. tailnet에서 HTTPS 인증서가 켜져 있어야 하고 인증 키가 만료되지 않아야 합니다.
 - **`/data` 권한 오류:** 서버는 비루트 사용자(65532)로 실행됩니다. 안내대로 이름 있는 볼륨을 쓰거나, 폴더를 직접 마운트했다면 `chown 65532:65532`를 하세요.

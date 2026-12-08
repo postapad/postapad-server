@@ -25,6 +25,15 @@ services:
       - caddy-data:/data
       - caddy-config:/config
 
+networks:
+  default:
+    # A fixed subnet, so the server can be told which address range is its proxy (Caddy):
+    # `serve init --trusted-proxy` in the README uses this value. Change both if it clashes with
+    # another network on this machine.
+    ipam:
+      config:
+        - subnet: 172.29.80.0/24
+
 volumes:
   data:
   caddy-data:

@@ -8,6 +8,16 @@
 bind = "127.0.0.1:8787"
 # The address people use to reach the server. Shown next to invite codes.
 public_url = "https://postapad.example.com"
+# The reverse proxy in front of the server, so every client has its own connection and invite
+# allowance instead of all sharing the proxy's. Use the one that matches your variant:
+#   Caddy (compose.yaml):            ["172.29.80.0/24"]   (the subnet set in compose.yaml)
+#   Tailscale (compose.tailscale.yaml): ["127.0.0.1"]
+# `serve init --trusted-proxy ...` writes this line for you.
+# trusted_proxies = ["172.29.80.0/24"]
+# Web pages allowed to read /v1/info and open the connection. The default is the Postapad app
+# (app://postapad, https://postapad.isaack.dev, https://postapad.github.io). Set it only to
+# serve the web app from your own address; the list then replaces the default.
+# allowed_origins = ["https://postapad.isaack.dev", "app://postapad"]
 
 [limits]
 # max_connections = 256

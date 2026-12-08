@@ -26,8 +26,10 @@ Notes live as plain Markdown files in a folder on your server. Devices sign in w
 2. Initialise the data volume. This creates the server's keys and `server.toml`. Use the same domain.
 
    ```sh
-   docker compose run --rm server serve init --bind 0.0.0.0:8787 --public-url https://postapad.example.com
+   docker compose run --rm server serve init --bind 0.0.0.0:8787 --public-url https://postapad.example.com --trusted-proxy 172.29.80.0/24
    ```
+
+   `--trusted-proxy` names the address range of Caddy (the fixed subnet in `compose.yaml`), so the server tells your people apart by their own addresses instead of seeing everyone as Caddy. Without it one noisy device could lock out everybody. If you change the subnet in `compose.yaml`, change it here too.
 
    It prints the server **fingerprint**. Keep it: devices check it when they first connect.
 
@@ -49,8 +51,10 @@ Notes live as plain Markdown files in a folder on your server. Devices sign in w
 2. Initialise with your tailnet address, which looks like `https://postapad.<your-tailnet>.ts.net`:
 
    ```sh
-   docker compose -f compose.tailscale.yaml run --rm server serve init --public-url https://postapad.your-tailnet.ts.net
+   docker compose -f compose.tailscale.yaml run --rm server serve init --public-url https://postapad.your-tailnet.ts.net --trusted-proxy 127.0.0.1
    ```
+
+   `--trusted-proxy 127.0.0.1` is right here because the server shares the Tailscale container's network and only Tailscale can reach its loopback address. Do not copy it to a setup where other programs can connect to the server from the same machine.
 
 3. Start it: `docker compose -f compose.tailscale.yaml up -d`
 4. From a device on your tailnet, open `https://postapad.your-tailnet.ts.net/v1/info`.
@@ -72,6 +76,10 @@ The command prints a code like `K7M2Q-9XH4T` **once**, together with the server 
 - A code works once and expires after 10 minutes. Add `--ttl-minutes 60` for longer (up to 7 days).
 - Later invites default to the editor role. Choose another with `--role owner`, `--role editor` or `--role viewer`.
 - Owners can also create invites and manage members from inside the app.
+
+## Which websites can connect
+
+The server answers web pages only from the Postapad app: the desktop app and the hosted web app (`https://postapad.isaack.dev`). Other websites cannot read `/v1/info` or open a connection, so they cannot probe your server. Phones and computers using Postapad are not affected. If you serve your own copy of the web app, add its address to `allowed_origins` in `server.toml` (see `server.example.toml`); the list you write replaces the default one.
 
 ## Your data and backups
 
@@ -99,6 +107,7 @@ docker compose up -d
 - **A device says the fingerprint does not match:** it is talking to a different server, or the data volume was replaced. Do not continue; compare with the fingerprint from `serve init`.
 - **"invite rejected":** the code is wrong, expired or already used. Create a new one.
 - **Too many attempts (HTTP 429 / `rate-limited`):** wait an hour, or raise `limits.invite_attempts_per_hour` in `server.toml`.
+- **Everyone gets "Too many attempts" together:** the server sees all devices as one address. Check that `trusted_proxies` in `server.toml` is set as in step 2 of your variant (`docker compose run --rm server cat /data/server.toml` shows it), then restart the server.
 - **Changed `server.toml`:** run `docker compose restart server`. A misspelled key stops the server with a message naming it.
 - **Tailscale variant does not come up:** check `docker compose -f compose.tailscale.yaml logs tailscale`; HTTPS certificates must be enabled for your tailnet and the auth key must not be expired.
 - **Permission denied on `/data`:** the server runs as a non-root user (65532). Use the named volume as shown, or `chown 65532:65532` your bind-mounted folder.
