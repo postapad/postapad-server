@@ -1,0 +1,4 @@
+{$POSTAPAD_DOMAIN} {
+	# WebSocket upgrades (/v1/ws) pass through reverse_proxy without extra settings.
+	reverse_proxy server:8787
+}

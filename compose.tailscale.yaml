@@ -1,0 +1,29 @@
+# Postapad server reachable only from your tailnet, with an HTTPS address from Tailscale.
+# Needs: a Tailscale account with MagicDNS and HTTPS certificates turned on, and an auth key.
+services:
+  tailscale:
+    image: tailscale/tailscale:v1.98.9@sha256:f15d5d3f4a68773a853180b72496f70ba614b64de0878c43fe3da39fe0afba47
+    restart: unless-stopped
+    hostname: ${TS_HOSTNAME:-postapad}
+    environment:
+      TS_AUTHKEY: ${TS_AUTHKEY:?set TS_AUTHKEY in .env}
+      TS_STATE_DIR: /var/lib/tailscale
+      TS_SERVE_CONFIG: /config/serve.json
+    volumes:
+      - ts-state:/var/lib/tailscale
+      - ./tailscale/serve.json:/config/serve.json:ro
+
+  server:
+    image: ghcr.io/postapad/server:${POSTAPAD_VERSION:-latest}
+    restart: unless-stopped
+    # Shares the Tailscale container's network, so the server only listens on its loopback
+    # and Tailscale is the only way in.
+    network_mode: service:tailscale
+    depends_on:
+      - tailscale
+    volumes:
+      - data:/data
+
+volumes:
+  data:
+  ts-state:

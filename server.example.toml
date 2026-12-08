@@ -1,0 +1,24 @@
+# Postapad server configuration: /data/server.toml inside the container.
+# `serve init` writes this file for you; edit it and restart the server to change a value.
+# Every key is optional; the commented lines show the defaults.
+
+[server]
+# Listen address. In the Caddy variant init sets 0.0.0.0:8787 (only Caddy can reach it);
+# with Tailscale the default loopback address is right.
+bind = "127.0.0.1:8787"
+# The address people use to reach the server. Shown next to invite codes.
+public_url = "https://postapad.example.com"
+
+[limits]
+# max_connections = 256
+# max_connections_per_ip = 16
+# invite_attempts_per_hour = 20
+# invite_ttl_minutes = 10
+# max_message_bytes = 1048576
+# max_participants = 8
+# max_doc_bytes = 8388608
+# max_updates_per_second = 100
+
+[policy]
+# What a vault allows when nobody changed it: "co-edit", "exclusive" or "view".
+# default_mode = "co-edit"

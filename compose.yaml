@@ -1,0 +1,31 @@
+# Postapad server behind Caddy, which gets and renews the TLS certificate by itself.
+# Needs: a domain name pointing at this machine, and ports 80 and 443 open.
+services:
+  server:
+    image: ghcr.io/postapad/server:${POSTAPAD_VERSION:-latest}
+    restart: unless-stopped
+    volumes:
+      - data:/data
+    # Not published: only Caddy reaches it, over the compose network.
+    expose:
+      - "8787"
+
+  caddy:
+    image: caddy:2.10-alpine@sha256:4c6e91c6ed0e2fa03efd5b44747b625fec79bc9cd06ac5235a779726618e530d
+    restart: unless-stopped
+    depends_on:
+      - server
+    environment:
+      POSTAPAD_DOMAIN: ${POSTAPAD_DOMAIN:?set POSTAPAD_DOMAIN in .env}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+volumes:
+  data:
+  caddy-data:
+  caddy-config:
