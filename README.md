@@ -2,6 +2,8 @@
 
 Run your own Postapad server so a team can edit the same notes together. This kit starts the server in Docker with HTTPS, and takes about 15 minutes. [한국어](README.ko.md)
 
+> **Not yet tested on a real deployment.** Server 0.1.0 passes the automated tests, but nobody has yet run this kit end to end on a real host, with Caddy or with Tailscale. The steps below may have gaps. If something does not work, please [open an issue](https://github.com/postapad/postapad/issues).
+
 Notes live as plain Markdown files in a folder on your server. Devices sign in with their own keys (no passwords), and each person gets a role per vault: owner, editor or viewer.
 
 ## What you need
