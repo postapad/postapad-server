@@ -2,7 +2,7 @@
 # Needs: a domain name pointing at this machine, and ports 80 and 443 open.
 services:
   server:
-    image: ghcr.io/postapad/server:${POSTAPAD_VERSION:-latest}
+    image: ghcr.io/postapad/postapad-server:${POSTAPAD_VERSION:-latest}
     restart: unless-stopped
     volumes:
       - data:/data

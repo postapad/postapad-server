@@ -14,7 +14,7 @@ services:
       - ./tailscale/serve.json:/config/serve.json:ro
 
   server:
-    image: ghcr.io/postapad/server:${POSTAPAD_VERSION:-latest}
+    image: ghcr.io/postapad/postapad-server:${POSTAPAD_VERSION:-latest}
     restart: unless-stopped
     # Shares the Tailscale container's network, so the server only listens on its loopback
     # and Tailscale is the only way in.
