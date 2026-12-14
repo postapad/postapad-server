@@ -95,6 +95,10 @@ docker compose start server
 
 (The volume name starts with the folder name of the kit; `docker volume ls` shows it.) Keep the backup private: it contains the server's keys.
 
+## Messenger inbox (optional)
+
+The server can also run a Telegram bot, so you can send text to your notes from your phone. Add a `[bot]` table to `server.toml` (see `server.example.toml`). You need a bot token from @BotFather and the Telegram user ids that may use it (`allowed_users`). Messages are sealed to your devices, but the bot sees the plaintext when it arrives, so the text passes through your own server and Telegram. Restart the server after the change. If you would rather run the bot on its own, use the standalone kit: https://github.com/postapad/postapad-telegram
+
 ## Update
 
 ```sh

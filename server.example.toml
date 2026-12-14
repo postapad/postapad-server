@@ -32,3 +32,14 @@ public_url = "https://postapad.example.com"
 [policy]
 # What a vault allows when nobody changed it: "co-edit", "exclusive" or "view".
 # default_mode = "co-edit"
+
+# The messenger inbox: a Telegram bot that saves what you send it as sealed messages for your devices.
+# Needs a bot token (from @BotFather) and the Telegram user ids that may use it. The bot sees the
+# plaintext when it arrives, so the text passes through this server and Telegram. Without this table
+# the server runs without a bot. For a bot without the rest of the server, see postapad-telegram.
+# [bot]
+# token = "123456:replace-me"
+# allowed_users = [123456789]
+# default_language = "en"   # "en" or "ko"
+# allow_cache = false       # let devices upload note titles (plaintext) for the bot's lists
+

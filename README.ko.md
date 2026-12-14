@@ -95,6 +95,10 @@ docker compose start server
 
 (볼륨 이름은 키트 폴더 이름으로 시작합니다. `docker volume ls`로 확인하세요.) 백업에는 서버 키가 들어 있으니 비공개로 보관하세요.
 
+## 메신저 받은 편지함 (선택)
+
+서버에서 텔레그램 봇도 함께 실행할 수 있어서, 휴대폰에서 노트로 글을 보낼 수 있습니다. `server.toml`에 `[bot]` 표를 추가하세요(`server.example.toml` 참고). @BotFather에서 받은 봇 토큰과, 사용을 허용할 텔레그램 사용자 id(`allowed_users`)가 필요합니다. 메시지는 기기용으로 암호화되어 저장되지만, 도착하는 순간 봇은 평문을 보게 되므로 글이 내 서버와 텔레그램을 거쳐 갑니다. 설정을 바꾼 뒤 서버를 다시 시작하세요. 봇만 따로 실행하려면 독립 실행 키트를 쓰세요: https://github.com/postapad/postapad-telegram
+
 ## 업데이트
 
 ```sh
